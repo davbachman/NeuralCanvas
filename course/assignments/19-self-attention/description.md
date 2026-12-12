@@ -6,46 +6,60 @@
 
 | Step | What to use |
 | --- | --- |
-| Start with | A copy of your saved **context.json**; keep the cross-attention assignment’s attention.json nearby as a reference |
-| Modify | Keep the Dataset, token embeddings, loss and output Softmax. Replace the flattened context MLP with self-attention, add learned positions and a causal mask, and resize the vocabulary projection. |
-| Save and keep | **self-attention.json**; use a copy in the next assignment. |
+| Start with | A copy of **context.json**. Keep the cross-attention model **attention.json** nearby as a reference. |
+| Modify | Replace the flattened MLP with causal self-attention. Compare training on the final row with training on every row. |
+| Save and keep | **final\_only.json**, **self-attention.json** and **last\_position.json**. Use the all-position model **self-attention.json** next. |
 
-The context MLP allocates separate input weights to every slot. We will instead apply the same learned projections at each position and let tokens select earlier context. In the cross-attention assignment, the separate question supplied one query for the story. Here, every token supplies a query, and queries, keys and values all come from the same sequence.
+In the cross-attention model a separate question supplied the query. Here each token supplies its own query, and keys and values come from the same sequence. A causal mask lets each row predict the next word without seeing it. Does training on all 32 rows improve the last prediction?
 
-Use the narrative configuration selected below in your Dataset block. It keeps the same football narratives, **25-token vocabulary**, **32-token input windows** and training/held-out split. There is one target after the final input token. Keep the supplied data and split unchanged. Held-out data is validation during development.
+Use **Narrative generation** throughout. Both settings use the same stories, vocabulary, 32-token windows and split. The held-out split is validation data. Choose **Final position only** targets in Parts A/C and **Every input position** in Part B.
 
-Select your Dataset block and open **Details → Browse datasets…**. Choose **Text and sequences** → **Football stories**. Choose the **Narrative generation** preset. Set **Training targets** to **Final position only**. Click **Use this dataset**. Keep the supplied data and split unchanged.
+For Part A and evaluation copy C: Select your Dataset block and open **Details → Browse datasets…**. Choose **Text and sequences** → **Football stories**. Choose the **Narrative generation** preset. Set **Training targets** to **Final position only**. Click **Use this dataset**. Keep the supplied data and split unchanged.
+
+For Part B: Select your Dataset block and open **Details → Browse datasets…**. Choose **Text and sequences** → **Football stories**. Choose the **Narrative generation** preset. Set **Training targets** to **Every input position**. Click **Use this dataset**. Keep the supplied data and split unchanged.
 
 **Prepared dataset properties**
 
-| Dataset property | Supplied value |
-| --- | --- |
-| Vocabulary entries | 25, including unknown and padding |
-| Input token IDs | 32 |
-| Position IDs | 32 |
-| Next-token target IDs | 1 |
-| Training windows | 1534 |
-| Held-out windows | 765 |
+| Dataset property | Parts A and C: last | Part B: all |
+| --- | --- | --- |
+| Vocabulary entries | 25, including unknown and padding | 25, including unknown and padding |
+| Input token IDs | 32 | 32 |
+| Position IDs | 32 | 32 |
+| Next-token target IDs | 1 | 32 |
+| Training windows | 1534 | 1534 |
+| Held-out windows | 765 | 765 |
 
-## Build shared self-attention
+## Part A — Build a final-position baseline
 
-Add **16-dimensional token embeddings** and **16-dimensional learned position embeddings**, using the Dataset’s token and position IDs. As in the story/question model, use a separate **Embedding** block for each lookup and add their outputs. Work out the two table shapes. Call their sum X. Create independent **16 × 16** matrices for Q, K and V and compute each projection from X.
+Start with **Final position only**. Keep the token embedding table from the context model and remove the flattening and hidden MLP. Add learned position embeddings. Use separate **Embedding** blocks for the token and position IDs, each with width **16**. Work out the two table shapes. Call the sum X. Use independent **16 × 16** matrices to project X to Q, K and V.
 
-Compute **QK<sup>T</sup>/4**. Add **Build → Sequences and attention → Causal mask** between the scaled scores and their Softmax. It allows each position to use itself and earlier positions. The word masks in the cross-attention assignment excluded padding; this causal mask excludes future positions. Apply Softmax across each row, then multiply those attention weights by V.
+Compute **QK<sup>T</sup>/4**. Insert **Build → Sequences and attention → Causal mask** before the rowwise Softmax. Row i may attend only to positions 0 through i. Multiply the resulting attention weights by V. Use one shared vocabulary matrix and bias to produce 25 logits at each of the 32 positions.
 
-## Finish independently
+Use **Slice** to send only the final row of logits to both cross-entropy and the separate output Softmax. Determine the bounds from the context length. Connect the Dataset targets to the loss. Randomize the completed model, train for **5 epochs** and use **File → Save as…** to save **final\_only.json**.
 
-Keep the resulting 16-feature row at every token position. Apply one shared vocabulary matrix and bias to all rows. Slice only the **final row of logits** for the loss and the separate output Softmax. Determine the Slice bounds from the context length. Do not add a hidden MLP yet.
+## Part B — Train on shifted next-token targets
 
-Save **self-attention.json**. The benefits here are shared parameters and contextual representations at every position; lower loss than the context MLP is not required.
+In a copy of Part A, switch **Training targets** to **Every input position** in the dataset browser. The same input t<sub>0</sub> … t<sub>31</sub> now has targets t<sub>1</sub> … t<sub>32</sub>. For example, in “liam entered garden .” the row for “liam” predicts “entered” and the row for “entered” predicts “garden”. The final row predicts the token just beyond the window.
+
+Keep the causal mask. Without it, each of the first 31 rows could look ahead at its own target. Remove the final-logits Slice. Send all **32 × 25** raw logits to cross-entropy and to the separate output Softmax. The loss averages 32 next-token predictions per window. They can be computed together during training. Generation still chooses one token at a time.
+
+Keep the same architecture and settings. Randomize again and train from fresh parameters for **5 epochs**. Save **self-attention.json** and keep it for the next assignment.
+
+## Part C — Compare the same held-out prediction
+
+Make an evaluation copy of **self-attention.json**. Switch back to **Final position only** and restore the final-row Slice for both the loss and output Softmax. **Do not randomize or train this copy.** Use **File → Save as…** to save **last\_position.json** with the exact learned parameters from Part B.
+
+For **final\_only.json** and **last\_position.json**, use **Test → Held-out test set → Run inference**. Compare the losses in **Reporting**. Both now score the same final target in each of the 765 held-out windows. Part B’s average over all rows includes shorter contexts and measures a different task. Both training runs use the same windows and number of updates. Random initialization can affect the result, and neither model has to win.
 
 ## Parameter-count hint
 
 Your completed models should have the following counts. Count individual learned numbers, including embedding tables and biases, and count each shared Param only once.
 
+- **final\_only.json:** **2,105** trainable parameters.
 - **self-attention.json:** **2,105** trainable parameters.
+- **last\_position.json:** **2,105** trainable parameters.
 
-## Train and save
+## Train and save — Parts A and B only
 
 First set **Training execution** to **Tensor engine · minibatches** to show the Tensor controls. Then follow the Train tab from top to bottom:
 
@@ -88,7 +102,7 @@ In **Dataset → Details → Continue the text**, paste this prompt and try **Mo
 
 > nora entered bedroom . liam entered kitchen . nora took football . nora entered hall . nora dropped football . now the football is in the hall . end nora entered bedroom . liam entered kitchen . nora took football . nora dropped football . nora entered hall . now
 
-The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The temperature and sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
+The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
 
 ## Submit and grading
 
@@ -96,8 +110,14 @@ Points below are dataset / model form / training loss / held-out loss. Loss limi
 
 | File | Points | Training loss ≤ | Held-out loss ≤ |
 | --- | --- | --- | --- |
-| self-attention.json | 10 / 50 / 20 / 20 | 1.35 | 1.4 |
+| final\_only.json | 5 / 25 / 5 / 5 | 1.35 | 1.4 |
+| self-attention.json | 5 / 20 / 5 / 10 | 1.35 | 1.4 |
+| last\_position.json | 2 / 4 / 2 / 2 | 1.35 | 1.4 |
 
-Accuracy, parameter counts, common final-position loss and generated continuations are informational. No required written answers, screenshots or unsubmitted investigations.
+An additional **10 points** require identical learned parameters in self-attention.json, last\_position.json.
+
+Loss limits apply to the selected targets in each file. Parts A and C score only the final row. Part B scores the mean over all rows. Its separately reported final-position loss should match Part C’s held-out loss.
+
+Accuracy, parameter counts, the separate common final-position diagnostic and generated continuations are informational. No written answers or screenshots are required.
 
 Assignment 19-self-attention.

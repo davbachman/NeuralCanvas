@@ -82,10 +82,10 @@ The 28-assignment course develops regression, optimization, classification, neur
 | [16. Next-token prediction](https://davbachman.github.io/NeuralCanvas/course/16-next-word.html) | Build a bigram generator and perform autoregressive generation. |
 | [17. Temperature and top-k sampling](https://davbachman.github.io/NeuralCanvas/course/17-sampling.html) | Change output selection while keeping learned parameters fixed. |
 | [18. Longer context through an MLP](https://davbachman.github.io/NeuralCanvas/course/18-context.html) | Use ordered multiword context to overcome bigram limitations. |
-| [19. Causal self-attention](https://davbachman.github.io/NeuralCanvas/course/19-self-attention.html) | Share projections across positions with a causal mask. |
-| [20. Residual connections and feed-forward layers](https://davbachman.github.io/NeuralCanvas/course/20-residuals.html) | Preserve and transform contextual representations. |
-| [21. Normalization and all-position training](https://davbachman.github.io/NeuralCanvas/course/21-normalization.html) | Normalize internal features and learn from every target position. |
-| [22. Stacked transformer blocks](https://davbachman.github.io/NeuralCanvas/course/22-stacking.html) | Apply attention to representations contextualized by earlier blocks. |
+| [19. Causal self-attention](https://davbachman.github.io/NeuralCanvas/course/19-self-attention.html) | Use a causal mask to predict shifted targets at every position. Compare held-out final-position loss. |
+| [20. Residual connections and feed-forward layers](https://davbachman.github.io/NeuralCanvas/course/20-residuals.html) | Add residual paths and a shared MLP while training on every position. |
+| [21. Layer normalization](https://davbachman.github.io/NeuralCanvas/course/21-normalization.html) | Normalize a single block and keep its trained all-position checkpoint for stacking. |
+| [22. Stacked transformer blocks](https://davbachman.github.io/NeuralCanvas/course/22-stacking.html) | Compare the normalized one-block model with two independently parameterized blocks. |
 | [23. Multiple attention heads](https://davbachman.github.io/NeuralCanvas/course/23-multiple-heads.html) | Complete a transformer with distinct attention distributions. |
 | [24. Instruction tuning](https://davbachman.github.io/NeuralCanvas/course/24-instruction-tuning.html) | Adapt the pretrained generator to answer football-story questions. |
 | [25. Learning from verifiable rewards](https://davbachman.github.io/NeuralCanvas/course/25-rlvr.html) | Adapt the same transformer using rewards from a correctness checker. |

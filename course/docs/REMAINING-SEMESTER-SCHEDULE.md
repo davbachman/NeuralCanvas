@@ -22,10 +22,10 @@ This is the current teaching order. The machine-readable catalog is [sequence.js
 | 16 | [Next-token prediction](../assignments/16-next-word/description.md) | Build a bigram generator and perform autoregressive generation. |
 | 17 | [Temperature and top-k sampling](../assignments/17-sampling/description.md) | Change output selection while keeping learned parameters fixed. |
 | 18 | [Longer context through an MLP](../assignments/18-context/description.md) | Use ordered multiword context to overcome bigram limitations. |
-| 19 | [Causal self-attention](../assignments/19-self-attention/description.md) | Share projections across positions with a causal mask. |
-| 20 | [Residual connections and feed-forward layers](../assignments/20-residuals/description.md) | Preserve and transform contextual representations. |
-| 21 | [Normalization and all-position training](../assignments/21-normalization/description.md) | Normalize internal features and learn from every target position. |
-| 22 | [Stacked transformer blocks](../assignments/22-stacking/description.md) | Apply attention to representations contextualized by earlier blocks. |
+| 19 | [Causal self-attention](../assignments/19-self-attention/description.md) | Use a causal mask to predict shifted targets at every position. Compare held-out final-position loss. |
+| 20 | [Residual connections and feed-forward layers](../assignments/20-residuals/description.md) | Add residual paths and a shared MLP while training on every position. |
+| 21 | [Layer normalization](../assignments/21-normalization/description.md) | Normalize a single block and keep its trained all-position checkpoint for stacking. |
+| 22 | [Stacked transformer blocks](../assignments/22-stacking/description.md) | Compare the normalized one-block model with two independently parameterized blocks. |
 | 23 | [Multiple attention heads](../assignments/23-multiple-heads/description.md) | Complete a transformer with distinct attention distributions. |
 | 24 | [Instruction tuning](../assignments/24-instruction-tuning/description.md) | Adapt the pretrained generator to answer football-story questions. |
 | 25 | [Learning from verifiable rewards](../assignments/25-rlvr/description.md) | Adapt the same transformer using rewards from a correctness checker. |

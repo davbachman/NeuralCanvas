@@ -14,6 +14,12 @@ preference rewards before the two connected interpretability lessons. SAE fittin
 and supplied steering checkpoints must use compatible final transformer weights.
 Do not reuse pre-reward feature-specific claims without new measurements.
 
+Introduce shifted next-token targets with causal masking in Assignment 19.
+Compare the two training objectives on identical held-out final targets.
+Continue training on every position through residuals and normalization.
+Preserve the normalized one-block model for the stacking comparison.
+See the [current validation](COURSE-28-VALIDATION.md#causal-masking-and-shifted-targets).
+
 Canonical ordering and legacy URL redirects are recorded in `course/sequence.json`.
 Keep one current handout and package per lesson; retain issued archives unchanged.
 The dated records below retain their original scope and numbers. Current handouts,

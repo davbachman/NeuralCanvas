@@ -81,9 +81,9 @@ def dataset_properties(day, part=None):
     else:
         rows = [('Vocabulary entries', '25, including unknown and padding'),
                 ('Input token IDs', '32'), ('Position IDs', '32'),
-                ('Next-token target IDs', '1' if day <= 15 else '32'),
+                ('Next-token target IDs', '1' if day <= 13 else '32'),
                 ('Training windows', '1534'), ('Held-out windows', '765')]
-        if day == 16:
+        if day == 14:
             headers = ['Dataset property', 'Parts A and C: last', 'Part B: all']
             rows = [(name, '1', '32') if name == 'Next-token target IDs' else (name, value, value)
                     for name, value in rows]
@@ -121,18 +121,18 @@ HANDOFF = {
     13: ('Assignment 12’s <strong>base.json</strong> (the unchanged bigram model)',
          'Keep the Dataset, word embeddings, loss and Softmax. Replace the final-token input path with a flattened context and hidden MLP; resize the output projection.',
          '<strong>context.json</strong>; use a copy in Assignment 14.'),
-    14: ('A copy of Assignment 13’s <strong>context.json</strong>; keep Assignment 10’s attention.json nearby as a reference',
-         'Keep the Dataset, token embeddings, loss and output Softmax. Replace the flattened context MLP with self-attention, add learned positions and a causal mask, and resize the vocabulary projection.',
-         '<strong>self-attention.json</strong>; use a copy in Assignment 15.'),
-    15: ('A copy of Assignment 14’s <strong>self-attention.json</strong>',
-         'Keep embeddings, self-attention, causal masking and the vocabulary output. Add the attention output projection, two residual routes and a shared MLP.',
-         '<strong>residual.json</strong>; use a copy in Assignment 16.'),
-    16: ('A copy of Assignment 15’s <strong>residual.json</strong>',
-         'Part A adds normalization. Copy A for independently trained all-position Part B. Copy trained B for fixed-weight final-position evaluation in C.',
-         '<strong>transformer.json</strong>, <strong>all_positions.json</strong>, <strong>last_position.json</strong>; keep all_positions.json for Assignment 17.'),
-    17: ('Assignment 16 Part B’s <strong>all_positions.json</strong>',
-         'Save the trained model as one_block.json. In a separate copy, duplicate and reconnect the transformer block with independent Params, then randomize the two-block model.',
-         '<strong>one_block.json</strong> and <strong>stacked.json</strong>; keep stacked.json for Assignment 18.'),
+    14: ('A copy of <strong>context.json</strong>. Keep the cross-attention model <strong>attention.json</strong> nearby as a reference.',
+         'Replace the flattened MLP with causal self-attention. Compare training on the final row with training on every row.',
+         '<strong>final_only.json</strong>, <strong>self-attention.json</strong> and <strong>last_position.json</strong>. Use the all-position model <strong>self-attention.json</strong> next.'),
+    15: ('A copy of <strong>self-attention.json</strong> trained on every position',
+         'Keep the causal mask and all 32 predictions. Add the attention output projection, two residual routes and a shared MLP.',
+         '<strong>residual.json</strong>. Use a copy in the next assignment.'),
+    16: ('A copy of <strong>residual.json</strong>',
+         'Add three Layer norms while keeping both shortcuts, the causal mask and all 32 predictions.',
+         '<strong>all_positions.json</strong>. Keep this trained, normalized one-block model for stacking.'),
+    17: ('Your trained, normalized one-block model <strong>all_positions.json</strong>',
+         'Preserve the trained model as one_block.json. In a separate copy, duplicate and reconnect the transformer block with independent Params.',
+         '<strong>one_block.json</strong> and <strong>stacked.json</strong>. Keep stacked.json for the next assignment.'),
     18: ('A copy of Assignment 17’s <strong>stacked.json</strong>',
          'Replace each block’s single attention head with two independent heads while keeping the total feature width at 16. Randomize the modified architecture.',
          '<strong>multihead.json</strong>; keep this trained generator for Assignment 19.'),
@@ -152,12 +152,12 @@ def handoff(day):
 
 
 def prepared_data(day):
-    if day == 16:
+    if day == 14:
         return prepared_import(columns={'Part A and evaluation copy C': 'football-narratives-last.json',
                                         'Part B': 'football-narratives-all.json'}) + dataset_properties(day)
     if day == 19:
         return prepared_import('story-questions.json', context='For the QA copy in Part A (after saving pretrained.json):') + dataset_properties(day)
-    return prepared_import('football-narratives-last.json' if day <= 15 else 'football-narratives-all.json') + dataset_properties(day)
+    return prepared_import('football-narratives-last.json' if day <= 13 else 'football-narratives-all.json') + dataset_properties(day)
 
 
 def organize_narrative(html, day):
@@ -185,4 +185,7 @@ def organize_narrative(html, day):
     # Layer norm appears first in 16; avoid a premature initializer reference.
     if day < 16:
         html = html.replace(', and <strong>Ones/Zeros</strong> for Layer norm scales/offsets when present', '')
+    if day in (14, 17):
+        training_only = 'Parts A and B only' if day == 14 else 'stacked.json only'
+        html = html.replace('Train and save</h3>', f'Train and save — {training_only}</h3>')
     return html

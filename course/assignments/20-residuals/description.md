@@ -6,15 +6,15 @@
 
 | Step | What to use |
 | --- | --- |
-| Start with | A copy of your saved **self-attention.json** |
-| Modify | Keep embeddings, self-attention, causal masking and the vocabulary output. Add the attention output projection, two residual routes and a shared MLP. |
-| Save and keep | **residual.json**; use a copy in the next assignment. |
+| Start with | A copy of **self-attention.json** trained on every position |
+| Modify | Keep the causal mask and all 32 predictions. Add the attention output projection, two residual routes and a shared MLP. |
+| Save and keep | **residual.json**. Use a copy in the next assignment. |
 
 Attention can mix information from other positions. A residual addition also preserves a direct route for the original representation. Starting with your attention graph, retain X, the sum of token and position embeddings.
 
-Use the narrative configuration selected below in your Dataset block. It keeps the same football narratives, **25-token vocabulary**, **32-token input windows** and training/held-out split. There is one target after the final input token. Keep the supplied data and split unchanged. Held-out data is validation during development.
+Use the narrative configuration selected below in your Dataset block. It keeps the same football narratives, **25-token vocabulary**, **32-token input windows** and training/held-out split. The targets contain one next-token ID for each input position. Keep the supplied data and split unchanged. Held-out data is validation during development.
 
-Select your Dataset block and open **Details → Browse datasets…**. Choose **Text and sequences** → **Football stories**. Choose the **Narrative generation** preset. Set **Training targets** to **Final position only**. Click **Use this dataset**. Keep the supplied data and split unchanged.
+Select your Dataset block and open **Details → Browse datasets…**. Choose **Text and sequences** → **Football stories**. Choose the **Narrative generation** preset. Set **Training targets** to **Every input position**. Click **Use this dataset**. Keep the supplied data and split unchanged.
 
 **Prepared dataset properties**
 
@@ -23,7 +23,7 @@ Select your Dataset block and open **Details → Browse datasets…**. Choose **
 | Vocabulary entries | 25, including unknown and padding |
 | Input token IDs | 32 |
 | Position IDs | 32 |
-| Next-token target IDs | 1 |
+| Next-token target IDs | 32 |
 | Training windows | 1534 |
 | Held-out windows | 765 |
 
@@ -31,7 +31,7 @@ Select your Dataset block and open **Details → Browse datasets…**. Choose **
 
 1. Project the attended values through a new learned **16 × 16** matrix W<sub>O</sub>. Use no bias in this projection. Add the result to X: **R = X + Attention(X)W<sub>O</sub>**.
 2. Apply a shared MLP to every row of R: a learned matrix and bias, **32 ReLU units**, then a learned matrix and bias returning to **16 features**. Work out the shapes; retain all token rows.
-3. Add that result to R: **H = R + MLP(R)**. Feed H to the existing vocabulary projection, then retain the final logits row as before.
+3. Add that result to R: **H = R + MLP(R)**. Feed H to the existing vocabulary projection, keeping all 32 rows connected to both the loss and the separate output Softmax. Keep the causal mask and the shifted next-token targets.
 
 Build the MLP and both residual routes yourself. Each MLP layer has its own matrix and bias. Randomize the completed graph, train, and submit **residual.json**. This adds nonlinear processing while keeping direct paths through the model.
 
@@ -84,7 +84,7 @@ In **Dataset → Details → Continue the text**, paste this prompt and try **Mo
 
 > nora entered bedroom . liam entered kitchen . nora took football . nora entered hall . nora dropped football . now the football is in the hall . end nora entered bedroom . liam entered kitchen . nora took football . nora dropped football . nora entered hall . now
 
-The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The temperature and sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
+The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
 
 ## Submit and grading
 
@@ -94,6 +94,6 @@ Points below are dataset / model form / training loss / held-out loss. Loss limi
 | --- | --- | --- | --- |
 | residual.json | 10 / 50 / 20 / 20 | 0.95 | 1.0 |
 
-Accuracy, parameter counts, common final-position loss and generated continuations are informational. No required written answers, screenshots or unsubmitted investigations.
+Accuracy, parameter counts, the separate common final-position diagnostic and generated continuations are informational. No written answers or screenshots are required.
 
 Assignment 20-residuals.

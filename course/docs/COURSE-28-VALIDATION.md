@@ -5,6 +5,24 @@ release was developed against app parent commit
 `16a9b4d7dae77ab92bbbda8d2f8592d1323fb9f5`, with the course and runtime changes
 present in the working tree. Historical reports retain their original revisions.
 
+## Causal masking and shifted targets
+
+The [self-attention lesson](../assignments/19-self-attention/description.md) now introduces supervision at every position. The first 31 targets appear later in the input, so the causal mask is essential. Each pair of five-epoch pilots started from the same weights and used the same 1,534 training windows and 240 optimizer updates. Students use fresh random initializations. The held-out comparison scores only the final token in each of the same 765 windows.
+
+| Seed | Final-only training, final loss (A) | All-position training, final loss (C) | All-position training, mean over all rows (B) |
+| --- | ---: | ---: | ---: |
+| 137 | 1.1384 | 1.0459 | 1.0278 |
+| 211 | 1.1877 | 1.0312 | 0.9650 |
+| 307 | 1.2468 | 0.8717 | 0.8880 |
+
+Compare the first two loss columns. C reuses B's learned parameters, so its loss matches B's final-position diagnostic. Neither model has to win. The overlapping windows are validation data. These three runs illustrate the comparison and do not establish a general advantage.
+
+The residual lesson continues from B (`self-attention.json`) using all positions. The normalization lesson takes `residual.json` and produces `all_positions.json`. The stacking lesson preserves that trained checkpoint as `one_block.json` and trains only `stacked.json`.
+
+Nine new Tensor CPU runs on `b491fc5cc2ff60ed48aa1d9ea3fce1e3d58db531` used clean app sources and datasets. Six normalized and stacked runs from clean `9d535a02b53bff5859e963d07cdf2d65df6cfacf` were retained. Independent NumPy evaluation checked all 15 runs, target alignment across 2,299 windows, causal invariance and the common final-position metric. The private references for the normalized checkpoint and the stacking baseline match byte for byte.
+
+All 78 private grader tests passed for these four lessons. Chrome on `b491fc5` with local course edits verified the four rendered handouts at 375 and 1280 pixels, selected the dataset presets, ran held-out inference for A and C and saved and reopened all seven prewired models. All four sets earned 100/100 in local extracted ZIPs. Training was tested in the app engine. Hosted Gradescope and the deployed website were outside this check. Private evidence and reproduction tools are in `pilots/football/causal-targets` and `scripts/assignments/advanced` in NeuralCanvas-Coursework.
+
 ## Teaching and implementation
 
 The opening lessons cover manual regression, gradient descent, multiple features,

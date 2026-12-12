@@ -113,25 +113,25 @@
       "number": 19,
       "slug": "19-self-attention",
       "title": "Causal self-attention",
-      "focus": "Share projections across positions with a causal mask."
+      "focus": "Use a causal mask to predict shifted targets at every position. Compare held-out final-position loss."
     },
     {
       "number": 20,
       "slug": "20-residuals",
       "title": "Residual connections and feed-forward layers",
-      "focus": "Preserve and transform contextual representations."
+      "focus": "Add residual paths and a shared MLP while training on every position."
     },
     {
       "number": 21,
       "slug": "21-normalization",
-      "title": "Normalization and all-position training",
-      "focus": "Normalize internal features and learn from every target position."
+      "title": "Layer normalization",
+      "focus": "Normalize a single block and keep its trained all-position checkpoint for stacking."
     },
     {
       "number": 22,
       "slug": "22-stacking",
       "title": "Stacked transformer blocks",
-      "focus": "Apply attention to representations contextualized by earlier blocks."
+      "focus": "Compare the normalized one-block model with two independently parameterized blocks."
     },
     {
       "number": 23,

@@ -6,9 +6,9 @@
 
 | Step | What to use |
 | --- | --- |
-| Start with | Your saved **all\_positions.json** (Part B of the previous assignment) |
-| Modify | Save the trained model as one\_block.json. In a separate copy, duplicate and reconnect the transformer block with independent Params, then randomize the two-block model. |
-| Save and keep | **one\_block.json** and **stacked.json**; keep stacked.json for the next assignment. |
+| Start with | Your trained, normalized one-block model **all\_positions.json** |
+| Modify | Preserve the trained model as one\_block.json. In a separate copy, duplicate and reconnect the transformer block with independent Params. |
+| Save and keep | **one\_block.json** and **stacked.json**. Keep stacked.json for the next assignment. |
 
 In a single block, Q, K and V come from the initial token representations. In a second block, they can use representations that already contain information gathered by the first block. This is additional depth.
 
@@ -31,7 +31,7 @@ Select your Dataset block and open **Details → Browse datasets…**. Choose **
 
 ## Use contextual information a second time
 
-Keep the trained **all\_positions.json** from the previous assignment, Part B, as **one\_block.json**. In a separate copy, construct a second complete transformer block after the first block’s final residual addition and before the final Layer norm and vocabulary projection. You may select the first block’s components and use **Edit → Duplicate**, then reconnect the copy.
+Open the trained, normalized **all\_positions.json** and use **File → Save as…** to save **one\_block.json** without randomizing or retraining it. Keep all 32 shifted targets and all rows of logits in both models. In a separate copy, construct a second complete transformer block after the first block’s final residual addition and before the final Layer norm and vocabulary projection. You may select the first block’s components and use **Edit → Duplicate**, then reconnect the copy.
 
 The second block needs its **own** Q, K, V and output matrices, two MLP matrices and biases, two Layer norms with independent scales and offsets, and causal mask. Its two shortcuts carry the second block’s input and its intermediate residual. Keep width **16**, MLP width **32**, and one head per block. Embed tokens and positions once; normalize and project to vocabulary once at the end.
 
@@ -44,7 +44,7 @@ Your completed models should have the following counts. Count individual learned
 - **one\_block.json:** **3,529** trainable parameters.
 - **stacked.json:** **5,689** trainable parameters.
 
-## Train and save
+## Train and save — stacked.json only
 
 First set **Training execution** to **Tensor engine · minibatches** to show the Tensor controls. Then follow the Train tab from top to bottom:
 
@@ -89,7 +89,7 @@ In **Dataset → Details → Continue the text**, paste this prompt and try **Mo
 
 > nora entered bedroom . liam entered kitchen . nora took football . nora entered hall . nora dropped football . now the football is in the hall . end nora entered bedroom . liam entered kitchen . nora took football . nora dropped football . nora entered hall . now
 
-The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The temperature and sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
+The prompt is longer than 32 tokens, so the app uses its last 32. Short prompts need padding and may behave differently. The sampling controls introduced earlier apply to every generator in this sequence. Use the same prompt to compare Most likely with Sample at temperatures 0.5, 1 and 2, keeping Top-k at 25. Sampling changes token selection without training. A fluent continuation can still misstate a person’s location, the football’s location or who holds it. This inspection is optional; the submitted model itself is the graded artifact.
 
 ## Submit and grading
 
@@ -100,6 +100,6 @@ Points below are dataset / model form / training loss / held-out loss. Loss limi
 | one\_block.json | 5 / 15 / 5 / 5 | 0.65 | 0.7 |
 | stacked.json | 5 / 35 / 15 / 15 | 0.65 | 0.7 |
 
-Accuracy, parameter counts, common final-position loss and generated continuations are informational. No required written answers, screenshots or unsubmitted investigations.
+Accuracy, parameter counts, the separate common final-position diagnostic and generated continuations are informational. No written answers or screenshots are required.
 
 Assignment 22-stacking.

@@ -57,11 +57,16 @@
   },
   "empiricalBigramTrainingLossLowerBound": 0.9214774711440534,
   "type": "Course-generated synthetic football narratives; no external source",
-  "appCommit": "9d535a02b53bff5859e963d07cdf2d65df6cfacf",
+  "appCommit": "b491fc5cc2ff60ed48aa1d9ea3fce1e3d58db531",
   "appDirty": false,
   "historyTruth": "pilots/football/focused-location/truth.json",
-  "pilotSource": "pilots/football/progression-candidate; pilots/football/student-capstone",
+  "pilotSource": "pilots/football/causal-targets",
   "distributedFiles": {
-    "football-narratives-last.json": "627cdfb9b675ee7be42430156f5561f6142c2b31cfad0de23f79f88708a6cc1c"
-  }
+    "football-narratives-all.json": "5a2cfe35717add8fb12445e3e9cc5b3572989107e6e22c9decd63ec1401feaec"
+  },
+  "seeds": [
+    137,
+    211,
+    307
+  ]
 }
