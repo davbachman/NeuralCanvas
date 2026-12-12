@@ -6,6 +6,30 @@ import zipfile
 from handout_markdown import markdown
 
 
+def check_templates(value, path):
+    """Reject private model state, including cached tensors in nested templates."""
+    if isinstance(value, dict):
+        if value.get('rewardLearning'):
+            raise ValueError(f'Trained reward-learning state outside the authorized student checkpoint: {path}')
+        if value.get('type') in ('weight', 'bias'):
+            numbers = value.get('params', {}).get('value', {}).get('data', [])
+            if not all(number in (0, 1) for number in numbers):
+                raise ValueError(f'Possible trained parameters in {path}')
+        if 'nodes' in value and 'edges' in value:
+            # Check the node and edge records themselves. Input constants and
+            # zeroed parameter shapes under params.value are part of the wiring.
+            for group in ('nodes', 'edges'):
+                for item in value[group]:
+                    fields = {'value', 'grad', 'cache', 'localDerivative'}.intersection(item)
+                    if fields:
+                        raise ValueError(f'Cached {group} fields {sorted(fields)} in {path}')
+        for child in value.values():
+            check_templates(child, path)
+    elif isinstance(value, list):
+        for child in value:
+            check_templates(child, path)
+
+
 def write_manifest(base):
     packages = list((base / 'Gradescope').glob('*.zip'))
     assert len(packages) == 1, f'Expected one current package: {base}'
@@ -20,6 +44,8 @@ def write_manifest(base):
 def package_assignment(name, version):
     base = Path(__file__).resolve().parents[2] / 'assignments' / name
     source, reference = base / 'source', base / 'reference'
+    data_file = reference / 'data.json'
+    check_templates(json.loads(data_file.read_text()), data_file)
     (base / 'description.md').write_text(markdown((base / 'description.html').read_text()))
     # The directory identifies a lesson; the config retains its recipe version.
     # This keeps upload names stable when a recipe is revised.

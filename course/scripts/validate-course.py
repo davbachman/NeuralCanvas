@@ -10,6 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'assignments'))
 from handout_markdown import Handout
+from package_common import check_templates
 
 COURSE = Path(__file__).resolve().parents[1]
 APP = COURSE.parent
@@ -26,21 +27,6 @@ EARLY_PARTS = {
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def check_templates(value, path):
-    if isinstance(value, dict):
-        require(not value.get('rewardLearning'),
-                f'Trained reward-learning state outside the authorized student checkpoint: {path}')
-        if value.get('type') in ('weight', 'bias'):
-            numbers = value.get('params', {}).get('value', {}).get('data', [])
-            require(all(number in (0, 1) for number in numbers),
-                    f'Possible trained parameters in {path}')
-        for child in value.values():
-            check_templates(child, path)
-    elif isinstance(value, list):
-        for child in value:
-            check_templates(child, path)
 
 
 def validate():
